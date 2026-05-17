@@ -4,14 +4,13 @@ import { SEVERITY_RANK, isRuleEnabled, meetsSeverityFloor } from './config';
 /**
  * Dedupe findings by (rule_id, file, line). When duplicates exist, keep the
  * one with the highest confidence (ties broken by analyzer order:
- * gitleaks > semgrep > npm-audit > claude — static-analyzer findings are
- * higher signal than LLM ones).
+ * gitleaks > semgrep > npm-audit — secret leaks outrank SAST hits which
+ * outrank dependency CVE matches when they collide on the same line).
  */
 const ANALYZER_PRIORITY: Record<string, number> = {
-  gitleaks: 4,
-  semgrep: 3,
-  'npm-audit': 2,
-  claude: 1,
+  gitleaks: 3,
+  semgrep: 2,
+  'npm-audit': 1,
 };
 
 export function dedupe(findings: Finding[]): Finding[] {

@@ -1,6 +1,5 @@
 import { orchestrate } from '../src/orchestrator';
 import { ReviewerConfig, PullRequestContext, Finding } from '../src/types';
-import { AnthropicClient } from '../src/claude/reasoner';
 import { OctokitLike } from '../src/github/pr-diff';
 import { InlinePostingOctokit } from '../src/github/post-inline';
 import { SummaryOctokit } from '../src/github/post-summary';
@@ -35,14 +34,6 @@ function mockOctokit(): { oct: FullOctokit; spies: Record<string, jest.Mock> } {
   return { oct, spies: { listFiles, createReviewComment, createReview } };
 }
 
-function silentClient(): AnthropicClient {
-  return {
-    messages: {
-      create: jest.fn(async () => ({ content: [{ type: 'text', text: '{"findings":[]}' }] })),
-    },
-  };
-}
-
 describe('orchestrate', () => {
   it('returns SKIPPED with summary post when token budget is exceeded', async () => {
     const { oct, spies } = mockOctokit();
@@ -55,8 +46,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      model: 'claude-sonnet-4-6',
       maxTokens: 1000,
       failOnCritical: true,
       changedFiles: [giant],
@@ -78,8 +67,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      model: 'claude-sonnet-4-6',
       maxTokens: 1000,
       failOnCritical: true,
       changedFiles: [giant],
@@ -95,9 +82,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: silentClient(),
-      model: 'claude-sonnet-4-6',
       maxTokens: 50000,
       failOnCritical: true,
       changedFiles: [sqlConcatFixture],
@@ -114,49 +98,11 @@ describe('orchestrate', () => {
       ctx,
       config: { ...cfg, disabled_rules: ['SEC.SQL.001'] },
       octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: silentClient(),
-      model: 'claude-sonnet-4-6',
       maxTokens: 50000,
       failOnCritical: true,
       changedFiles: [sqlConcatFixture, cleanFixture],
     });
     expect(['COMMENT', 'REQUEST_CHANGES']).toContain(result.verdict);
-  });
-
-  it('respects skipClaude flag — never invokes Anthropic client', async () => {
-    const { oct } = mockOctokit();
-    const client = silentClient();
-    await orchestrate({
-      ctx,
-      config: cfg,
-      octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: client,
-      model: 'm',
-      maxTokens: 50000,
-      failOnCritical: true,
-      changedFiles: [sqlConcatFixture],
-      skipClaude: true,
-    });
-    expect(client.messages.create).not.toHaveBeenCalled();
-  });
-
-  it('skips claude when apiKey is empty', async () => {
-    const { oct } = mockOctokit();
-    const client = silentClient();
-    await orchestrate({
-      ctx,
-      config: cfg,
-      octokit: oct,
-      anthropicApiKey: '',
-      anthropicClient: client,
-      model: 'm',
-      maxTokens: 50000,
-      failOnCritical: true,
-      changedFiles: [sqlConcatFixture],
-    });
-    expect(client.messages.create).not.toHaveBeenCalled();
   });
 
   it('fetches changed files via octokit when none injected', async () => {
@@ -168,9 +114,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: silentClient(),
-      model: 'm',
       maxTokens: 50000,
       failOnCritical: true,
     });
@@ -184,9 +127,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: silentClient(),
-      model: 'm',
       maxTokens: 50000,
       failOnCritical: true,
       changedFiles: [packageJsonFixture],
@@ -203,9 +143,6 @@ describe('orchestrate', () => {
       ctx,
       config: cfg,
       octokit: oct,
-      anthropicApiKey: 'k',
-      anthropicClient: silentClient(),
-      model: 'm',
       maxTokens: 200000,
       failOnCritical: true,
       changedFiles: ALL_FIXTURES,

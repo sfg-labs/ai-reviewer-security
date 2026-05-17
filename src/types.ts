@@ -7,7 +7,7 @@ export type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 
 export type Verdict = 'APPROVE' | 'COMMENT' | 'REQUEST_CHANGES' | 'SKIPPED';
 
-export type AnalyzerName = 'semgrep' | 'gitleaks' | 'npm-audit' | 'claude';
+export type AnalyzerName = 'semgrep' | 'gitleaks' | 'npm-audit';
 
 export interface Finding {
   rule_id: string;

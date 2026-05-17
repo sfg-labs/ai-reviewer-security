@@ -36,7 +36,7 @@ const fullConfig: ReviewerConfig = {
 describe('dedupe', () => {
   it('keeps the highest-confidence finding per (rule, file, line)', () => {
     const out = dedupe([
-      mk({ confidence: 0.5, analyzer: 'claude' }),
+      mk({ confidence: 0.5, analyzer: 'npm-audit' }),
       mk({ confidence: 0.9, analyzer: 'semgrep' }),
     ]);
     expect(out.length).toBe(1);
@@ -44,9 +44,9 @@ describe('dedupe', () => {
     expect(out[0].analyzer).toBe('semgrep');
   });
 
-  it('breaks ties by analyzer priority (gitleaks > semgrep > claude)', () => {
+  it('breaks ties by analyzer priority (gitleaks > semgrep > npm-audit)', () => {
     const out = dedupe([
-      mk({ confidence: 0.9, analyzer: 'claude' }),
+      mk({ confidence: 0.9, analyzer: 'npm-audit' }),
       mk({ confidence: 0.9, analyzer: 'gitleaks' }),
     ]);
     expect(out[0].analyzer).toBe('gitleaks');
@@ -140,7 +140,7 @@ describe('aggregate (pipeline)', () => {
   it('runs dedupe -> applyConfig -> sort -> cap in one call', () => {
     const findings = [
       mk({ severity: 'CRITICAL', line: 1, rule_id: 'SEC.SECRET.001' }),
-      mk({ severity: 'CRITICAL', line: 1, rule_id: 'SEC.SECRET.001', analyzer: 'claude' }), // dup
+      mk({ severity: 'CRITICAL', line: 1, rule_id: 'SEC.SECRET.001', analyzer: 'npm-audit' }), // dup
       mk({ severity: 'LOW', line: 2, rule_id: 'SEC.GIT.001' }),
       mk({ severity: 'MEDIUM', line: 3, rule_id: 'SEC.PII.002' }),
     ];

@@ -4,8 +4,8 @@ import { ANALYZER_VERSIONS, RULE_PACK_VERSION, citationUrl } from '../version';
 import { isSuppressed } from './patterns';
 
 /**
- * Lightweight RBAC heuristics. These are intentionally noisy — the Claude
- * reasoner runs over the same chunks and either confirms or suppresses.
+ * Lightweight RBAC heuristics implemented as regex patterns. Labelled under
+ * the `semgrep` analyzer slot since they are SAST-style rules in spirit.
  *
  * SEC.RBAC.001 — DB query missing `tenant_id` / `org_id` filter
  * SEC.RBAC.002 — route handler appears to bypass tenancy middleware

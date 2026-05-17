@@ -9,7 +9,6 @@ export const ANALYZER_VERSIONS: Record<string, string> = {
   semgrep: 'pinned:1.95.0',
   gitleaks: 'pinned:8.21.2',
   'npm-audit': 'npm-cli',
-  claude: 'claude-sonnet-4-6',
 };
 
 export const RULE_PACK_BASE_URL =

@@ -1,7 +1,7 @@
 {
   "name": "ai-reviewer-security",
   "version": "1.0.0",
-  "description": "GitHub Action: AI PR reviewer for security concerns (OWASP, SAST, secrets, PII, DPDP, RBAC, CVEs)",
+  "description": "GitHub Action: deterministic PR reviewer for security concerns (OWASP, SAST, secrets, PII, DPDP, RBAC, CVEs). No LLM API key required.",
   "private": true,
   "main": "dist/index.js",
   "scripts": {
@@ -13,19 +13,18 @@
   },
   "keywords": [
     "github-action",
-    "ai-review",
+    "pr-review",
     "security",
     "owasp",
     "sast",
-    "anthropic",
-    "claude"
+    "semgrep",
+    "gitleaks"
   ],
   "author": "sfg-labs",
   "license": "UNLICENSED",
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@actions/github": "^6.0.0",
-    "@anthropic-ai/sdk": "^0.96.0",
     "js-yaml": "^4.1.0"
   },
   "devDependencies": {

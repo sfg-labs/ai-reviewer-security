@@ -4,6 +4,10 @@
  * This file is excluded from coverage (see jest.config.js) because it is
  * almost pure glue between @actions/core/@actions/github and the
  * orchestrator. The orchestrator is what holds the testable logic.
+ *
+ * Deterministic-only: static analyzers (semgrep, gitleaks, npm audit,
+ * custom regex / RBAC) are the sole source of findings. No LLM API call,
+ * no API key, $0 runtime cost.
  */
 import * as core from '@actions/core';
 import * as github from '@actions/github';
@@ -18,16 +22,14 @@ import { RULE_PACK_VERSION } from './version';
 
 async function main(): Promise<void> {
   try {
-    const anthropicApiKey = core.getInput('anthropic-api-key', { required: true });
     const githubToken = core.getInput('github-token', { required: true });
     const configPath = core.getInput('config-path') || '.github/ai-review.yml';
-    const model = core.getInput('model') || 'claude-sonnet-4-6';
     const maxTokens = parseInt(core.getInput('max-tokens') || '50000', 10);
     const failOnCritical = (core.getInput('fail-on-critical') || 'true').toLowerCase() !== 'false';
 
     const pr = github.context.payload.pull_request;
     if (!pr) {
-      core.warning('No pull_request in context — skipping AI review.');
+      core.warning('No pull_request in context — skipping security review.');
       core.setOutput('verdict', 'SKIPPED');
       return;
     }
@@ -51,8 +53,6 @@ async function main(): Promise<void> {
       ctx,
       config,
       octokit,
-      anthropicApiKey,
-      model,
       maxTokens,
       failOnCritical,
       npmAuditReport,
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
 
     // Action never fails the job for a security verdict — that's the PR's job
     // (the REQUEST_CHANGES review blocks the merge via branch protection).
-    core.info(`AI security review complete: ${result.summary}`);
+    core.info(`Security review complete: ${result.summary}`);
   } catch (err) {
     core.setFailed(`ai-reviewer-security crashed: ${(err as Error).message}`);
   }
