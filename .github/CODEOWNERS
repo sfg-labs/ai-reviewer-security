@@ -1,0 +1,16 @@
+# Default — entire repo
+*                  @18-ashish-sharma
+
+# Protected paths — code-owner review REQUIRED to change
+/.github/          @18-ashish-sharma
+/.claude/          @18-ashish-sharma
+/CODEOWNERS        @18-ashish-sharma
+/LICENSE           @18-ashish-sharma
+
+# The action manifest + bundled dist are load-bearing — every consumer of this
+# action pulls them in by SHA. Treat them as the public contract.
+/action.yml        @18-ashish-sharma
+/dist/             @18-ashish-sharma
+
+# Rule catalog — anything that changes detection semantics
+/src/rule-packs/   @18-ashish-sharma

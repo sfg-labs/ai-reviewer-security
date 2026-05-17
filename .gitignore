@@ -1,11 +1,13 @@
 # Build + runtime
 node_modules/
-dist/
 build/
 .next/
 out/
 coverage/
 *.log
+
+# NOTE: dist/ is committed — GitHub Actions consume the bundled JS directly.
+# Do NOT add `dist/` to .gitignore.
 
 # Env
 .env

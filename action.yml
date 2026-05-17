@@ -1,0 +1,46 @@
+name: 'AI Reviewer — Security'
+description: 'AI-driven PR review for security concerns: OWASP, SAST (semgrep), secrets (gitleaks), PII, DPDP compliance, RBAC, dependency CVEs.'
+author: 'sfg-labs'
+branding:
+  icon: 'shield'
+  color: 'red'
+
+inputs:
+  anthropic-api-key:
+    description: 'Anthropic API key (set via GitHub secret ANTHROPIC_API_KEY)'
+    required: true
+  github-token:
+    description: 'GitHub token (use ${{ secrets.GITHUB_TOKEN }})'
+    required: true
+  config-path:
+    description: 'Path to ai-review.yml config in the target repo'
+    required: false
+    default: '.github/ai-review.yml'
+  model:
+    description: 'Claude model — defaults to claude-sonnet-4-6; escalates to claude-opus-4-7 for ambiguous chunks'
+    required: false
+    default: 'claude-sonnet-4-6'
+  max-tokens:
+    description: 'Max input tokens per PR (polite skip if exceeded)'
+    required: false
+    default: '50000'
+  rule-pack-version:
+    description: 'Rule pack version pin (for reproducibility — defaults to packaged version)'
+    required: false
+    default: ''
+  fail-on-critical:
+    description: 'Submit REQUEST_CHANGES when any CRITICAL/HIGH finding is detected'
+    required: false
+    default: 'true'
+
+outputs:
+  verdict:
+    description: 'Final review verdict: APPROVE | COMMENT | REQUEST_CHANGES | SKIPPED'
+  findings-count:
+    description: 'Total findings posted on this PR'
+  rule-pack-version:
+    description: 'Rule pack version used for this review'
+
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

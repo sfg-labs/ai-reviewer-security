@@ -1,0 +1,43 @@
+{
+  "name": "ai-reviewer-security",
+  "version": "1.0.0",
+  "description": "GitHub Action: AI PR reviewer for security concerns (OWASP, SAST, secrets, PII, DPDP, RBAC, CVEs)",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "ncc build src/runner.ts -o dist --minify --source-map --license licenses.txt",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "tsc --noEmit",
+    "prepare-action": "npm run build"
+  },
+  "keywords": [
+    "github-action",
+    "ai-review",
+    "security",
+    "owasp",
+    "sast",
+    "anthropic",
+    "claude"
+  ],
+  "author": "sfg-labs",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.0",
+    "@anthropic-ai/sdk": "^0.96.0",
+    "js-yaml": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.13",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.16.10",
+    "@vercel/ncc": "^0.38.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.6.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
